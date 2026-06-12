@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="funks.js"></script>
+    <style>
+        *
+        {
+            padding: 0px;
+            margin: 0px;
+        }
+        html{
+            width: 100vw;
+            height: 100vh;
+        }
+        .block
+        {
+            width: 50px;
+            height: 50px;
+            border: 1px solid black;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transition: 0.3s ease-in-out;
+            transform: rotatez(50deg);
+        }
+    </style>
+</head>
+<body class="tela">
+    <div class="block" style="background-color: red; border-radius: 8px;"></div>
+<h2 class="clicks">Clicks: 0/10</h2>
+<h2 class="tempo_cronometro">00:00:00</h2>
+
+<script>
+    const block = document.querySelector(".block");
+    const clickText = document.querySelector(".clicks");
+    const tempoText = document.querySelector(".tempo_cronometro");
+    
+    let milissegundosTotal = 0;
+    let clicks = 0;
+    let jogoIniciado = false;
+    let jogoFinalizado = false;
+    let intervalo; // Variável global para o intervalo
+
+    const formatarUnidade = (unidade) => unidade.toString().padStart(2, '0');
+
+    // Posicionamento inicial
+    block.style.left = `calc(${Math.random() * 80}% + 20px)`;
+    block.style.top = `calc(${Math.random() * 70}% + 50px)`;
+
+    block.addEventListener("click", () => { 
+        if (jogoFinalizado) return;
+
+        // Inicia o cronômetro apenas no primeiro clique
+        if (!jogoIniciado) {
+            iniciarCronometro();
+            jogoIniciado = true;
+        }
+
+        clicks += 1;
+        clickText.innerHTML = `Clicks: ${clicks}/10`;
+
+        if (clicks >= 10) {
+            finalizarJogo();
+        } else {
+            // Movimentação do bloco
+            block.style.left = `calc(${Math.random() * 90}%)`;
+            block.style.top = `calc(${Math.random() * 80}%)`;
+            block.style.transform = `rotateZ(${Math.random() * 360}deg)`;
+            block.style.backgroundColor = `rgb(${Math.random() * 255},${Math.random() * 255},${Math.random() * 255})`;
+        }
+    });
+
+    function iniciarCronometro() {
+        intervalo = setInterval(() => {
+            milissegundosTotal += 10;
+
+            let min = Math.floor((milissegundosTotal / 1000 / 60) % 60);
+            let seg = Math.floor((milissegundosTotal / 1000) % 60);
+            let msec = Math.floor((milissegundosTotal % 1000) / 10);
+
+            tempoText.innerHTML = `${formatarUnidade(min)}:${formatarUnidade(seg)}:${formatarUnidade(msec)}`;
+        }, 10);
+    }
+
+    function finalizarJogo() {
+        jogoFinalizado = true;
+        clearInterval(intervalo);
+        // block.style.display = "none";
+        
+        // Pequeno delay para o alert não travar a renderização do último clique
+        confirm(`${tempoText.innerHTML.replace('Tempo: ', '')}??? LOL`);
+        //setTimeout(() => {}, 50);
+        window.location.reload()
+    }
+</script>
+</body>
+</html>
